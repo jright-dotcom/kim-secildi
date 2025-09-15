@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <title>Kim Seçildi?</title>
+  <style>
+    body{margin:0;font-family:Helvetica,Arial;display:flex;align-items:center;
+         justify-content:center;height:100vh;background:#f7f7f8}
+    .card{width:92%;max-width:520px;background:#fff;border-radius:16px;
+          box-shadow:0 6px 20px rgba(0,0,0,.08);padding:28px;text-align:center}
+    h1{margin:0 0 6px;font-size:20px}
+    p{margin:0 0 16px;color:#555}
+    #count{font-size:38px;font-weight:700;margin:8px 0}
+    #result{margin-top:18px;font-size:22px;color:#111}
+    #hint{font-size:13px;color:#888;margin-top:6px}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Parmaklarınızı koyun</h1>
+    <p id="hint">En fazla 6 kişi. Parmakları koyun ve 3 saniye bekleyin.</p>
+    <div id="count">0 kişi</div>
+    <div id="result"></div>
+  </div>
+
+  <script>
+    let currentCount = 0;
+    let timer = null;
+    const countEl = document.getElementById('count');
+    const resultEl = document.getElementById('result');
+    const hintEl = document.getElementById('hint');
+
+    function updateCount(n){
+      currentCount = Math.min(6, n || 0);
+      countEl.textContent = currentCount + ' kişi';
+      if((n || 0) > 6) hintEl.textContent = 'En fazla 6 kişi alınır (fazlası sayılmaz)';
+      else hintEl.textContent = 'En fazla 6 kişi. Parmakları koyun ve 3 saniye bekleyin.';
+    }
+
+    function startTimer(){
+      clearTimeout(timer);
+      resultEl.textContent = 'Seçiliyor...';
+      timer = setTimeout(()=> {
+        if (currentCount > 0) {
+          const winner = Math.floor(Math.random() * currentCount) + 1;
+          resultEl.innerHTML = `<strong>Seçilen: #${winner}</strong>`;
+        } else {
+          resultEl.textContent = 'Hiç parmak yok. Tekrar deneyin.';
+        }
+      }, 3000);
+    }
+
+    function cancelTimer(){
+      clearTimeout(timer);
+      resultEl.textContent = 'Seçim iptal edildi';
+    }
+
+    window.addEventListener('touchstart', e => {
+      updateCount(e.touches.length);
+      startTimer();
+    }, {passive:true});
+
+    window.addEventListener('touchmove', e => {
+      updateCount(e.touches.length);
+    }, {passive:true});
+
+    window.addEventListener('touchend', e => {
+      // touchend'te e.touches, hâlâ ekranda kalan parmak sayısını verir
+      updateCount(e.touches.length);
+      if (currentCount === 0) cancelTimer();
+      // eğer hâlâ parmaklar varsa timer devam eder
+    });
+
+    window.addEventListener('touchcancel', e => {
+      updateCount(e.touches.length);
+      cancelTimer();
+    });
+
+    // masaüstü testi için: tıklayınca sayı girip deneyebilirsiniz
+    window.addEventListener('click', () => {
+      let n = prompt('Masaüstü testi: kaç kişi? (1-6)', '3');
+      if (!n) return;
+      n = Math.max(1, Math.min(6, parseInt(n)));
+      updateCount(n);
+      startTimer();
+    });
+  </script>
+</body>
+</html>
